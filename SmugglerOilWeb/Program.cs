@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using Dapper;
 using Npgsql;
 using SmugglerOilWeb.Components;
 
@@ -35,6 +36,31 @@ namespace SmugglerOilWeb
             app.UseHttpsRedirection();
 
             app.UseAntiforgery();
+
+            app.MapGet("/api/db/health", async (IDbConnection connection) =>
+            {
+                try
+                {
+                    if (connection.State != ConnectionState.Open)
+                    {
+                        connection.Open();
+                    }
+
+                    var result = await connection.QuerySingleAsync<DateTime>("select now();");
+                    return Results.Ok(new { value = result });
+                }
+                catch (Exception ex)
+                {
+                    return Results.Problem(ex.Message);
+                }
+                finally
+                {
+                    if (connection.State != ConnectionState.Closed)
+                    {
+                        connection.Close();
+                    }
+                }
+            });
 
             app.MapStaticAssets();
             app.MapRazorComponents<App>()

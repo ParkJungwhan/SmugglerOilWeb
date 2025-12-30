@@ -6,6 +6,6 @@
 
 ## Tasks
 - [x] 초기 프로젝트 생성
-- [ ] Dapper(PostgreSQL) 라이브러리 설정
-- [ ] DB(PostgreSQL) 연결 설정
+- [x] Dapper(PostgreSQL) 라이브러리 설정
+- [x] DB(PostgreSQL) 연결 설정
 - [ ] (계속)
