@@ -1,4 +1,5 @@
-using SmugglerOilWeb.Client.Pages;
+﻿using System.Data;
+using Npgsql;
 using SmugglerOilWeb.Components;
 
 namespace SmugglerOilWeb
@@ -13,6 +14,9 @@ namespace SmugglerOilWeb
             builder.Services.AddRazorComponents()
                 .AddInteractiveServerComponents()
                 .AddInteractiveWebAssemblyComponents();
+
+            var connectionString = builder.Configuration.GetConnectionString("Default");
+            builder.Services.AddScoped<IDbConnection>(_ => new NpgsqlConnection(connectionString));
 
             var app = builder.Build();
 
