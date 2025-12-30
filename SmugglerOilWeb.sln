@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36811.4 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmugglerOilWeb", "SmugglerOilWeb\SmugglerOilWeb.csproj", "{6EF07415-8CC4-4CC0-8E78-F8E7CF91B946}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SmugglerOilWeb.Client", "SmugglerOilWeb.Client\SmugglerOilWeb.Client.csproj", "{7BB22F7E-941A-4F95-92DF-845D844ADB7A}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6EF07415-8CC4-4CC0-8E78-F8E7CF91B946}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6EF07415-8CC4-4CC0-8E78-F8E7CF91B946}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6EF07415-8CC4-4CC0-8E78-F8E7CF91B946}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6EF07415-8CC4-4CC0-8E78-F8E7CF91B946}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7BB22F7E-941A-4F95-92DF-845D844ADB7A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7BB22F7E-941A-4F95-92DF-845D844ADB7A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7BB22F7E-941A-4F95-92DF-845D844ADB7A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7BB22F7E-941A-4F95-92DF-845D844ADB7A}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {728F00E9-5050-4E78-A4B6-CC47EBABE004}
+	EndGlobalSection
+EndGlobal
