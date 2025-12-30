@@ -1,0 +1,168 @@
+﻿@page "/register"
+@rendermode InteractiveServer
+@using System.ComponentModel.DataAnnotations
+@using SmugglerOilWeb.Contracts
+@using SmugglerOilWeb.Services
+@inject HttpClient Http
+@inject AuthTokenStore TokenStore
+@inject NavigationManager Nav
+
+<PageTitle>Register</PageTitle>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-9 col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h3 mb-3">Create account</h1>
+                    <p class="text-muted mb-4">Start tracking local fuel prices with a personal account.</p>
+
+                    <EditForm Model="@model" OnValidSubmit="HandleValidSubmit" FormName="register">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <div class="row">
+                            <div class="col-12 col-md-6 mb-3">
+                                <label class="form-label" for="register-firstname">First name</label>
+                                <InputText id="register-firstname" class="form-control" @bind-Value="model.FirstName" />
+                                @* <ValidationMessage For="@(() => model.FirstName)" /> *@
+                            </div>
+                            <div class="col-12 col-md-6 mb-3">
+                                <label class="form-label" for="register-lastname">Last name</label>
+                                <InputText id="register-lastname" class="form-control" @bind-Value="model.LastName" />
+                                @* <ValidationMessage For="@(() => model.LastName)" /> *@
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="register-email">Email</label>
+                            <InputText id="register-email" class="form-control" @bind-Value="model.Email" />
+                            @* <ValidationMessage For="@(() => model.Email)" /> *@
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="register-password">Password</label>
+                            <InputText id="register-password" type="password" class="form-control" @bind-Value="model.Password" />
+                            <div class="form-text">Use at least 8 characters.</div>
+                            @* <ValidationMessage For="@(() => model.Password)" /> *@
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="register-confirm">Confirm password</label>
+                            <InputText id="register-confirm" type="password" class="form-control" @bind-Value="model.ConfirmPassword" />
+                            @* <ValidationMessage For="@(() => model.ConfirmPassword)" /> *@
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <InputCheckbox id="register-terms" class="form-check-input" @bind-Value="model.AcceptTerms" />
+                            <label class="form-check-label" for="register-terms">I agree to the terms of service</label>
+                            @* <ValidationMessage For="@(() => model.AcceptTerms)" /> *@
+                        </div>
+
+                        <button class="btn btn-primary w-100" type="submit" disabled="@isSubmitting">Create account</button>
+
+                        @if (!string.IsNullOrWhiteSpace(statusMessage))
+                        {
+                            <div class="alert alert-info mt-3" role="alert">@statusMessage</div>
+                        }
+                    </EditForm>
+
+                    <div class="mt-4 text-center">
+                        <span class="text-muted">Already have an account?</span>
+                        <a class="ms-1" href="login">Sign in</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool isSubmitting;
+    private string? statusMessage;
+    private AuthResponse? auth;
+    private RegisterModel model = new();
+
+    private async Task HandleValidSubmit()
+    {
+        isSubmitting = true;
+        statusMessage = null;
+
+        try
+        {
+            var request = new RegisterRequest(model.Email, model.Password, model.FirstName, model.LastName);
+            var response = await Http.PostAsJsonAsync("/api/auth/register", request);
+            if (response.IsSuccessStatusCode)
+            {
+                auth = await response.Content.ReadFromJsonAsync<AuthResponse>();
+                if (auth is not null)
+                {
+                    await TokenStore.SaveAsync(auth);
+                    await TokenStore.ApplyAuthorizationAsync(Http);
+                    Nav.NavigateTo("/", true);
+                }
+                else
+                {
+                    statusMessage = "Registration succeeded.";
+                }
+
+                return;
+            }
+
+            statusMessage = await ReadErrorMessageAsync(response) ?? "Registration failed.";
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Registration failed: {ex.Message}";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private static async Task<string?> ReadErrorMessageAsync(HttpResponseMessage response)
+    {
+        try
+        {
+            var payload = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>();
+            if (payload is not null && payload.TryGetValue("message", out var message))
+            {
+                return message;
+            }
+        }
+        catch
+        {
+        }
+
+        return null;
+    }
+
+    private sealed class RegisterModel
+    {
+        [Required]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required]
+        public string LastName { get; set; } = string.Empty;
+
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        [MinLength(8)]
+        public string Password { get; set; } = string.Empty;
+
+        [Required]
+        [Compare(nameof(Password), ErrorMessage = "Passwords do not match.")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+
+        [Range(typeof(bool), "true", "true", ErrorMessage = "You must accept the terms.")]
+        public bool AcceptTerms { get; set; }
+    }
+}
+
+
+
+

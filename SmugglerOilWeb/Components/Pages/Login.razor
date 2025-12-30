@@ -1,0 +1,132 @@
+﻿@page "/login"
+@rendermode InteractiveServer
+@using System.ComponentModel.DataAnnotations
+@using SmugglerOilWeb.Contracts
+@inject HttpClient Http
+@inject AuthTokenStore TokenStore
+@inject NavigationManager Nav
+
+<PageTitle>Login</PageTitle>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h3 mb-3">Sign in</h1>
+                    <p class="text-muted mb-4">Access your saved fuel price history and alerts.</p>
+
+                    <EditForm Model="@model" OnValidSubmit="HandleValidSubmit" FormName="login">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <div class="mb-3">
+                            <label class="form-label" for="login-email">Email</label>
+                            <InputText id="login-email" class="form-control" @bind-Value="model.Email" />
+                            <ValidationMessage For="@(() => model.Email)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="login-password">Password</label>
+                            <InputText id="login-password" type="password" class="form-control" @bind-Value="model.Password" />
+                            <ValidationMessage For="@(() => model.Password)" />
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            <InputCheckbox id="login-remember" class="form-check-input" @bind-Value="model.RememberMe" />
+                            <label class="form-check-label" for="login-remember">Remember me</label>
+                        </div>
+
+                        <button class="btn btn-primary w-100" type="submit" disabled="@isSubmitting">Sign in</button>
+
+                        @if (!string.IsNullOrWhiteSpace(statusMessage))
+                        {
+                            <div class="alert alert-info mt-3" role="alert">@statusMessage</div>
+                        }
+                    </EditForm>
+
+                    <div class="mt-4 text-center">
+                        <span class="text-muted">No account yet?</span>
+                        <a class="ms-1" href="register">Create one</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private bool isSubmitting;
+    private string? statusMessage;
+    private AuthResponse? auth;
+    private LoginModel model = new();
+
+    private async Task HandleValidSubmit()
+    {
+        isSubmitting = true;
+        statusMessage = null;
+
+        try
+        {
+            var response = await Http.PostAsJsonAsync("/api/auth/login", new LoginRequest(model.Email, model.Password));
+            if (response.IsSuccessStatusCode)
+            {
+                auth = await response.Content.ReadFromJsonAsync<AuthResponse>();
+                if (auth is not null)
+                {
+                    await TokenStore.SaveAsync(auth);
+                    await TokenStore.ApplyAuthorizationAsync(Http);
+                    Nav.NavigateTo("/", true);
+                }
+                else
+                {
+                    statusMessage = "Login succeeded.";
+                }
+
+                return;
+            }
+
+            statusMessage = await ReadErrorMessageAsync(response) ?? "Login failed.";
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Login failed: {ex.Message}";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+    }
+
+    private static async Task<string?> ReadErrorMessageAsync(HttpResponseMessage response)
+    {
+        try
+        {
+            var payload = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>();
+            if (payload is not null && payload.TryGetValue("message", out var message))
+            {
+                return message;
+            }
+        }
+        catch
+        {
+        }
+
+        return null;
+    }
+
+    private sealed class LoginModel
+    {
+        [Required]
+        [EmailAddress]
+        public string Email { get; set; } = string.Empty;
+
+        [Required]
+        public string Password { get; set; } = string.Empty;
+
+        public bool RememberMe { get; set; }
+    }
+}
+
+
+
