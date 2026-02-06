@@ -64,7 +64,7 @@
 
     protected override void OnInitialized()
     {
-        Nav.LocationChanged += HandleLocationChanged;
+        TokenStore.UserChanged += HandleUserChanged;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -78,10 +78,10 @@
         StateHasChanged();
     }
 
-    private async void HandleLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    private void HandleUserChanged(SmugglerOilWeb.Contracts.AuthUserResponse? user)
     {
-        currentUser = await TokenStore.GetUserAsync();
-        await InvokeAsync(StateHasChanged);
+        currentUser = user;
+        _ = InvokeAsync(StateHasChanged);
     }
 
     private async Task LogoutAsync()
@@ -93,7 +93,7 @@
 
     public void Dispose()
     {
-        Nav.LocationChanged -= HandleLocationChanged;
+        TokenStore.UserChanged -= HandleUserChanged;
     }
 }
 

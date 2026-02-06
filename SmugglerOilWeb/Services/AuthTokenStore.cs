@@ -10,6 +10,8 @@ namespace SmugglerOilWeb.Services
         private const string UserKey = "auth_user";
         private readonly IJSRuntime _js;
 
+        public event Action<AuthUserResponse?>? UserChanged;
+
         public AuthTokenStore(IJSRuntime js)
         {
             _js = js;
@@ -20,6 +22,7 @@ namespace SmugglerOilWeb.Services
             await _js.InvokeVoidAsync("localStorage.setItem", TokenKey, auth.Token);
             var userJson = JsonSerializer.Serialize(auth.User);
             await _js.InvokeVoidAsync("localStorage.setItem", UserKey, userJson);
+            UserChanged?.Invoke(auth.User);
         }
 
         public async Task<AuthUserResponse?> GetUserAsync()
@@ -51,6 +54,7 @@ namespace SmugglerOilWeb.Services
         {
             await _js.InvokeVoidAsync("localStorage.removeItem", TokenKey);
             await _js.InvokeVoidAsync("localStorage.removeItem", UserKey);
+            UserChanged?.Invoke(null);
         }
     }
 }
